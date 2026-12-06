@@ -7,14 +7,15 @@
 
 Compose の構造と `bin/new`、`bin/setup` の動作を確認します。
 スクリプトのテストでは Docker の代替実行ファイルを使うため、Docker デーモンやネットワークは不要です。
-PyYAML の初回インストールにはネットワークが必要です。
+Elixir 1.19 と Hex が必要です。YAML パーサーの初回取得にはネットワークが必要です。
 just を導入済みの場合は、引数の安全な受け渡し、サブディレクトリからの実行、
 テスト環境の指定、データを保持する停止、失敗の伝播も確認します。
 just がない場合はこの4件のみ省略し、既存のテストは実行します。
 
 ```sh
-python3 -m pip install PyYAML
-python3 -m unittest discover -s tests -v
+mix local.hex --force
+elixir tests/test_starter.exs
+elixir tests/test_justfile.exs
 sh -n bin/setup
 sh -n bin/new
 ```
@@ -47,7 +48,7 @@ docker compose up -d web
 docker compose run --rm -e MIX_ENV=test web mix test
 curl -fsS http://127.0.0.1:4000/
 docker compose --profile livebook up -d
-python3 tests/smoke_livebook.py
+elixir tests/smoke_livebook.exs
 ```
 
 起動直後に HTTP 接続が失敗した場合は、`docker compose logs web` で起動を確認して再試行します。
@@ -57,7 +58,7 @@ Livebook のチェックはアプリ名 `smoke_app` を前提とします。
 未認証アクセスと不正なトークンの拒否、ログのトークンによるセッション確立を確認します。
 さらに Livebook の attached runtime で Phoenix ノード上のコードを評価し、
 `SmokeApp.Repo` 経由で PostgreSQL に問い合わせます。
-Python の標準ライブラリと Livebook イメージ内の Elixir を使います。
+ホストと Livebook イメージ内の Elixir を使います。
 ブラウザー画面での操作は別途手動で確認してください。
 
 終了後はサービスを停止します。ボリュームは保持します。

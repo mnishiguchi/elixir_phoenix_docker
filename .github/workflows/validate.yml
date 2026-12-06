@@ -13,15 +13,19 @@ jobs:
       - uses: extractions/setup-just@v3
         with:
           just-version: '1.59.0'
-      - name: Install YAML parser
-        run: python3 -m pip install PyYAML
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19"
+      - run: mix local.hex --force
       - name: Validate scripts and offline tests
         run: |
           just --fmt --check
           just --list
           sh -n bin/setup
           sh -n bin/new
-          python3 -m unittest discover -s tests -v
+          elixir tests/test_starter.exs
+          elixir tests/test_justfile.exs
       - name: Validate both Compose configurations
         run: |
           ./bin/setup
@@ -38,6 +42,10 @@ jobs:
       - uses: extractions/setup-just@v3
         with:
           just-version: '1.59.0'
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19"
       - name: Create app and initialize database
         run: just new smoke_app
       - name: Start Phoenix
@@ -57,7 +65,7 @@ jobs:
       - name: Check Livebook authentication and attached runtime
         run: |
           just livebook
-          python3 tests/smoke_livebook.py
+          elixir tests/smoke_livebook.exs
       - name: Show logs on failure
         if: failure()
         # Livebook の起動ログにはログイントークンが含まれるため、出力対象から除外します。
